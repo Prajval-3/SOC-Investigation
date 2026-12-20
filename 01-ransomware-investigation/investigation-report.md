@@ -1,164 +1,195 @@
-# Ransomware Activity Investigation Using Splunk
+# Ransomware-Related Activity Investigation with Splunk
 
-**Project type:** Hands-on SOC investigation lab  
-**Platform:** TryHackMe  
-**Primary tool:** Splunk  
-**Telemetry reviewed:** Windows event data, Sysmon Operational events, and IIS web-server logs  
-**Status:** Documented from available lab screenshots; further validation and evidence curation remain in progress.
+**Project type:** Guided hands-on security investigation in a TryHackMe lab  
+**Primary SIEM:** Splunk  
+**Telemetry reviewed:** Windows event logs, Sysmon Operational events, and IIS web-server logs  
+**Portfolio status:** Report and selected screenshots documented. Some raw event details and exact timestamps remain unverified.
 
-## 1. Executive summary
+## Executive summary
 
-This case study documents a hands-on investigation of ransomware-related activity in a controlled TryHackMe environment using Splunk. Available screenshots show Windows and Sysmon telemetry associated with file creation, process execution, account-related command activity, and remote-thread creation. IIS logs also contain requests to Exchange-related web paths, including OWA and ECP endpoints.
+This case study documents a hands-on investigation of ransomware-related activity in a controlled TryHackMe environment using Splunk. The available lab evidence includes Sysmon file-creation events, file-hash fields, Windows account-management command lines, remote-thread events, and IIS requests involving Exchange-related paths.
 
-The investigation demonstrates how an analyst can pivot between event sources, inspect process and file fields, identify suspicious administrative activity, and develop detection ideas. The screenshots are lab evidence and do not establish that a real-world ransomware incident occurred.
+The work demonstrates how an entry-level SOC analyst can review event sources, pivot between process and file telemetry, identify suspicious account activity, and develop detection hypotheses. The evidence is not sufficient to independently confirm a complete ransomware infection chain, attribute activity to a threat actor, or establish successful Exchange exploitation.
 
-## 2. Scope and environment
+## 1. Investigation scope
 
-The work was performed in a training environment with Splunk used to search pre-collected Windows telemetry. Evidence includes:
+The investigation was performed against pre-collected telemetry in a training environment. The visible sources included:
 
-- WinEventLog:Microsoft-Windows-Sysmon/Operational
-- Windows Security and other Windows event sources visible in Splunk
-- IIS web-server log files
-- Process, file, account-command, and network-related fields
+- Sysmon Operational events.
+- Windows Security and System event sources.
+- IIS web-server logs.
+- Process, file, command-line, hash, and remote-thread event fields.
 
-Exact lab hostnames, private IP addresses, and internal domain names are not reproduced here.
+The report describes only the activity visible in the screenshots. No production system was accessed. No malware sample was independently executed or reverse-engineered for this case study.
 
-## 3. Investigation workflow
+## 2. Investigation approach
 
-1. Review available indexes and event sources.
-2. Identify relevant Windows and Sysmon telemetry.
-3. Pivot on suspicious file and process indicators.
-4. Inspect command-line activity related to account creation and group membership.
-5. Review Sysmon remote-thread events for unusual process relationships.
-6. Examine IIS requests for unusual Exchange-related paths.
-7. Correlate observations by event time and document detection opportunities.
+1. Review the available Splunk data sources and event types.
+2. Search Windows and Sysmon telemetry for process and file activity.
+3. Pivot from a process-related event to available hash fields.
+4. Review command lines for local account and group-membership changes.
+5. Inspect Sysmon remote-thread events and their source/target processes.
+6. Review IIS records for unusual Exchange-related request paths.
+7. Separate direct observations from hypotheses and identify useful detection opportunities.
 
-## 4. Findings supported by available screenshots
+## 3. Findings and evidence
 
 ### Finding 1 — File creation activity
 
-A Sysmon **Event ID 11 (FileCreate)** is visible. The event records creation of a readme.txt file under a user-profile path. Repeated file-creation events and multiple target paths were visible in the search results.
+A Sysmon **Event ID 11 (FileCreate)** record is visible. The event includes creation of a `readme.txt` file under a user-profile path. The screenshots also show multiple file-creation results.
 
-**Why it matters:** Unexpected creation of similarly named files across multiple directories can be worth investigating during a suspected ransomware incident. Event ID 11 alone does not prove encryption or malicious intent; correlate it with process, user, and file context.
+**Why an analyst would investigate it:** Ransomware incidents can involve creation or modification of many files, including ransom notes. A file-creation event alone does not prove encryption or ransomware. Review the creating process, user, target path, file extensions, event frequency, and nearby file/process events.
 
-### Finding 2 — File-hash investigation
+### Finding 2 — File-hash pivot
 
-A Splunk search was performed against Sysmon data for a process image and an MD5-related field. The returned event exposed MD5, SHA-256, and IMPHASH values.
+A Splunk search was used to inspect a process-related event and hash fields. The returned event displayed MD5, SHA-256, and IMPHASH values.
 
-**Why it matters:** Hashes can help an analyst pivot across endpoint telemetry and compare a file against trusted threat-intelligence sources. Confirm which file a hash belongs to before treating it as a malware indicator.
+**Why an analyst would investigate it:** Hashes can support correlation across endpoint telemetry and reputable threat-intelligence sources. The hash must be tied to the correct file or process before it is treated as an indicator of compromise (IOC). This report does not publish unverified hash values as confirmed malicious IOCs.
 
-### Finding 3 — Account and group-membership commands
+### Finding 3 — Local account and administrator-group activity
 
-The screenshots show Windows net.exe command-line activity to create a local account and add an account to the local Administrators group. The observed lab account name is securityninja.
+The screenshots show Windows `net.exe` command-line activity associated with creating a local account and adding an account to the local Administrators group. The lab account name visible in the evidence is `securityninja`.
 
-**Why it matters:** Unexpected local account creation and privileged-group membership changes may indicate persistence or privilege escalation. A password is visible in one original screenshot and is deliberately not reproduced. That screenshot must not be published in its current form.
+**Why an analyst would investigate it:** Unexpected account creation and privileged-group changes can indicate persistence or privilege escalation. Validate the activity against Windows Security events, the initiating user, parent process, host baseline, and approved change records. A password shown in one original screenshot is intentionally not reproduced or published.
 
-### Finding 4 — Sysmon remote-thread activity
+### Finding 4 — Sysmon remote-thread events
 
-Sysmon **Event ID 8 (CreateRemoteThread)** events are visible. One event shows PowerShell as the source process and unsecapp.exe as the target. Another shows unsecapp.exe as the source and lsass.exe as the target.
+The screenshots show Sysmon **Event ID 8 (CreateRemoteThread)** records. One visible event lists PowerShell as the source process and `unsecapp.exe` as the target. Another lists `unsecapp.exe` as the source and `lsass.exe` as the target.
 
-**Why it matters:** Remote-thread creation can be associated with process injection, but Event ID 8 is not proof of malicious injection by itself. Validate process lineage, command lines, signatures, parent processes, target process, and surrounding events.
+**Why an analyst would investigate it:** Remote-thread creation can be relevant to process-injection investigations. Event ID 8 by itself does not prove malicious injection. Validate process lineage, command lines, signatures, user context, target process, and surrounding events before assigning intent.
 
-### Finding 5 — IIS requests to Exchange-related paths
+### Finding 5 — IIS requests involving Exchange paths
 
-IIS evidence includes requests involving OWA and ECP-related paths, including an unusual .aspx path under an OWA authentication directory and Exchange Control Panel DDI service requests.
+The IIS screenshots include requests involving Outlook Web Access (OWA) and Exchange Control Panel (ECP) paths, including an unusual `.aspx` path under an OWA-related directory and ECP DDI service requests.
 
-**Why it matters:** Unexpected web files and unusual requests to Exchange endpoints may warrant investigation. The available screenshots alone do not establish exploitation, successful compromise, or web-shell execution.
+**Why an analyst would investigate it:** Unexpected script paths or unusual request patterns may justify web-server and endpoint correlation. The available screenshots do not prove successful exploitation, web-shell execution, or attacker access.
 
-## 5. Selected evidence
+## 4. Evidence gallery
 
-The following original lab screenshots support the observations above. They are included as evidence of the training investigation, not as proof of a production incident.
+The following selected screenshots support the observations above. They document activity in a training lab and should be interpreted with the limitations described in this report.
 
-### File creation and hash pivot
+### File and hash activity
 
 ![Sysmon file-creation event](evidence/01-sysmon-file-creation-event.png)
 
+*Caption: Sysmon Event ID 11 showing file-creation telemetry and the target filename field.*
+
 ![File-hash investigation in Splunk](evidence/02-file-hash-investigation.png)
+
+*Caption: Splunk event details used to inspect available file-hash fields.*
 
 ### Process and remote-thread activity
 
 ![Sysmon remote-thread event with PowerShell as source](evidence/03-sysmon-remote-thread-powershell.png)
 
+*Caption: Sysmon Event ID 8 showing a remote-thread event with PowerShell listed as the source process.*
+
 ![Sysmon remote-thread event targeting LSASS](evidence/04-sysmon-remote-thread-lsass.png)
+
+*Caption: Sysmon Event ID 8 showing LSASS as the target process; further context is required to determine whether the activity is malicious.*
 
 ### Web and telemetry-source review
 
 ![IIS Exchange request analysis](evidence/05-iis-exchange-request-analysis.png)
 
+*Caption: IIS records containing Exchange-related request paths selected for further review.*
+
 ![Process activity overview](evidence/06-process-activity-overview.png)
+
+*Caption: Process-image activity overview used to orient the endpoint investigation.*
 
 ![Splunk Windows telemetry sources](evidence/07-splunk-windows-telemetry-sources.png)
 
-## 6. Preliminary event sequence
+*Caption: Splunk source overview showing Windows and Sysmon telemetry available for investigation.*
 
-The screenshots show events dated **8 September 2021** in the lab dataset. This is a thematic sequence, not a fully validated incident timeline.
+## 5. Preliminary event sequence
 
-| Observed activity | Evidence source | Analyst interpretation |
+The screenshots contain events dated **8 September 2021** in the lab dataset. The available evidence does not provide a verified, complete sequence with exact timestamps for every activity. The table below is therefore an investigation summary, not a confirmed attack timeline.
+
+| Activity observed | Evidence source | Next validation step |
 |---|---|---|
-| Process execution and command-line activity | Sysmon process events | Review process tree and command context |
-| Local account creation / group change | Sysmon process command-line fields | Possible account manipulation; validate against Security logs |
-| File creation events | Sysmon Event ID 11 | Review file paths, process GUID, and repeated creation |
-| Remote-thread creation | Sysmon Event ID 8 | Investigate possible process injection |
-| Exchange-related web requests | IIS logs | Review unusual OWA/ECP paths and correlate with endpoint events |
+| Process execution and command-line activity | Sysmon process telemetry | Review parent process, user, and full command line |
+| Local account creation and group change | Sysmon process command line | Correlate with Security Event IDs 4720 and 4732 |
+| File creation | Sysmon Event ID 11 | Review process GUID, target path, and event frequency |
+| Remote-thread creation | Sysmon Event ID 8 | Validate source/target process relationship and surrounding events |
+| Exchange-related web requests | IIS logs | Correlate request time, client, status, authentication, and endpoint process activity |
 
-Exact event timestamps should be extracted and verified before publishing a minute-by-minute timeline.
+## 6. Candidate MITRE ATT&CK mapping
 
-## 6. MITRE ATT&CK mapping — hypotheses to validate
+These mappings are investigative hypotheses based on the visible behaviours. They are not proof that a particular threat actor or malware family performed the actions.
 
-These are candidate mappings based on observed behaviour. They should not be presented as confirmed attacker techniques until full event context is validated.
-
-| Observed behaviour | Candidate technique | Reason |
+| Observed behaviour | Candidate technique | Reason and confidence |
 |---|---|---|
-| Local account creation | [T1136.001 — Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/) | A command creates a local account |
-| Adding an account to Administrators | [T1098 — Account Manipulation](https://attack.mitre.org/techniques/T1098/) | Group membership is modified to grant elevated access |
-| Remote-thread creation | [T1055 — Process Injection](https://attack.mitre.org/techniques/T1055/) | Event ID 8 records remote-thread creation; further validation is required |
-| Suspicious Exchange web-path activity | [T1505.003 — Web Shell](https://attack.mitre.org/techniques/T1505/003/) (investigative lead only) | An unusual .aspx path warrants review, but the screenshot does not prove a web shell |
+| Local account creation | [T1136.001 — Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/) | The visible command line is consistent with local account creation. Validate with Security logs. |
+| Adding an account to Administrators | [T1098 — Account Manipulation](https://attack.mitre.org/techniques/T1098/) | Group membership is modified. Confirm the resulting membership and initiating identity. |
+| Remote-thread creation | [T1055 — Process Injection](https://attack.mitre.org/techniques/T1055/) | Event ID 8 is a lead for process-injection analysis, not sufficient confirmation on its own. |
+| Unusual Exchange-related script path | [T1505.003 — Web Shell](https://attack.mitre.org/techniques/T1505/003/) | Investigative lead only. A suspicious path does not prove a web shell was installed or executed. |
 
-## 7. Detection ideas
+## 7. Detection opportunities
 
-### Unexpected local account creation
-Monitor Windows Security Event ID 4720 and correlate with process command lines showing net.exe or net1.exe account creation.
+### Detect local account creation
 
-### Privileged-group membership changes
-Monitor Security Event ID 4732 for additions to local security-enabled groups. Alert on unexpected additions to local Administrators and validate the initiating account and host.
+Monitor Windows Security Event ID **4720**. Investigate unexpected accounts, unusual creator identities, and account creation outside approved change windows.
 
-### Remote-thread creation
-Review Sysmon Event ID 8 and correlate SourceImage, TargetImage, process GUIDs, user context, and nearby process-creation events. Avoid alerting on Event ID 8 alone without context.
+### Detect privileged-group membership changes
 
-### Unusual file-creation bursts
-Use Sysmon Event ID 11 to identify unusually high volumes of file creation, repeated filenames, or activity from unexpected processes. Baseline normal activity to reduce false positives.
+Monitor Windows Security Event ID **4732** for additions to security-enabled local groups. Prioritise unexpected additions to local Administrators and correlate with the initiating account and process.
 
-### Suspicious Exchange/IIS requests
-Monitor unusual .aspx requests, unexpected files in web-accessible directories, abnormal request patterns, and web-server child processes. Correlate IIS records with endpoint telemetry and authentication events.
+### Investigate remote-thread creation
+
+Review Sysmon Event ID **8**. Correlate source and target images, process GUIDs, user context, signatures, parent processes, and nearby process-creation events. Avoid treating every Event ID 8 as malicious.
+
+### Identify unusual file-creation patterns
+
+Use Sysmon Event ID **11** to look for bursts of file creation, repeated ransom-note-like filenames, unusual directories, and unexpected creating processes. Establish a normal baseline to reduce false positives. Pair with file-modification and file-deletion telemetry where available.
+
+### Review suspicious IIS activity
+
+Monitor unusual `.aspx` requests, unexpected scripts in web-accessible directories, abnormal request patterns, and web-server child processes. Correlate IIS logs with authentication, endpoint, and file-integrity telemetry.
 
 ## 8. Defensive recommendations
 
-- Restrict local administrator membership and review changes regularly.
-- Alert on unexpected local account creation and privileged-group modifications.
-- Maintain Sysmon telemetry with useful process, file, and network event collection.
-- Correlate endpoint events with IIS and authentication logs.
-- Investigate unusual remote-thread creation using process lineage and trusted-software baselines.
-- Monitor web-server directories for unexpected script files and integrity changes.
-- Maintain tested offline or immutable backups and validate recovery procedures.
-- Preserve event timestamps and original evidence during incident response.
+- Restrict local administrator privileges and regularly review privileged-group membership.
+- Alert on unexpected local account creation and group-membership changes.
+- Collect and retain useful Sysmon process, file, and network telemetry.
+- Correlate endpoint events with IIS and authentication records.
+- Investigate remote-thread events using process lineage and environment baselines.
+- Monitor web-server directories for unexpected scripts and integrity changes.
+- Maintain offline or immutable backups and regularly test recovery procedures.
+- Preserve original logs, timestamps, and evidence during incident response.
 
-## 9. Limitations
+## 9. Indicators and evidence handling
 
-- This is a controlled training-lab exercise, not a production investigation.
-- Findings are based on screenshots currently available; raw event exports and the complete original write-up have not yet been independently rechecked.
-- No malware sample was executed or reverse-engineered as part of this documented work.
+The screenshots show behavioural indicators, including a local account-management command, file-creation activity, remote-thread events, and unusual Exchange-related request paths. Exact IP addresses, full hashes, and credentials are not listed as confirmed IOCs because the available screenshots do not establish their complete context or maliciousness.
+
+For a production case, an analyst should record each indicator with its source event, timestamp, host, user, relevant field, validation status, and confidence. Avoid labelling an indicator malicious solely because it appears in a training exercise.
+
+## 10. Limitations
+
+- This is a controlled TryHackMe training-lab exercise, not a production incident-response engagement.
+- The report is based on the available screenshots; the complete raw event dataset and original search history have not been independently revalidated.
+- Exact timestamps and a full chronological attack chain have not been established.
 - A file-creation event does not by itself prove file encryption.
 - A remote-thread event does not by itself prove malicious process injection.
-- Exchange-related requests do not by themselves prove successful exploitation.
-- Exact SPL searches, timestamps, and full IOC values should be added only after verifying the original search history and event records.
-- The password visible in an original screenshot is excluded from this public report.
+- Exchange-related IIS requests do not by themselves prove successful exploitation or web-shell execution.
+- The hash values have not been independently validated against threat intelligence.
+- The screenshot containing a plaintext password and screenshots exposing task-answer content are not included in the public evidence set.
 
-## 10. Learning outcomes
+## 11. Skills and learning outcomes
 
-This lab strengthened practical familiarity with Splunk search results and event fields, Windows and Sysmon event sources, Sysmon Event IDs 8 and 11, command-line evidence for account and group changes, process/file pivots, and correlation of endpoint and web-server telemetry.
+This exercise provided practice in:
 
-## 11. Conclusion
+- Navigating Splunk search results and reviewing event fields.
+- Identifying Windows and Sysmon event sources.
+- Interpreting Sysmon Event IDs 8 and 11.
+- Pivoting from process telemetry to hash fields.
+- Recognising account-management commands for further investigation.
+- Reviewing IIS records for unusual Exchange-related paths.
+- Separating observed facts from hypotheses.
+- Developing detection ideas and documenting evidence for SOC triage.
 
-The investigation demonstrates a structured approach to reviewing Windows endpoint and IIS telemetry in Splunk. The strongest evidence leads are file creation, account and group changes, remote-thread activity, and unusual Exchange-related web requests. Further validation of raw events and timestamps is needed before treating the activity as a confirmed attack chain.
+## 12. Conclusion
 
-**Project context:** Hands-on TryHackMe training-lab investigation documented for SOC Analyst learning and portfolio development.
+This case study demonstrates a structured approach to reviewing Windows endpoint and IIS telemetry in Splunk. The strongest investigation leads are file-creation activity, account and group changes, remote-thread events, and unusual Exchange-related web requests. Additional raw-event validation would be required to confirm a complete ransomware attack chain or determine whether each behaviour was malicious.
+
+**Project context:** Hands-on TryHackMe training-lab investigation documented as part of an aspiring SOC Analyst portfolio.
