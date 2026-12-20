@@ -15,7 +15,7 @@ A hands-on TryHackMe lab investigation using Splunk and Windows telemetry. The a
 - [Evidence guide](01-ransomware-investigation/evidence/README.md)
 - [References](01-ransomware-investigation/references.md)
 
-**Status:** Written report and query notes added. Evidence screenshots are awaiting safe public copies.
+**Status:** Written report, SPL notes, and seven selected investigation screenshots published. The password-bearing screenshot and TryHackMe question/answer page are excluded.
 
 ### 02 — Volt Typhoon APT Investigation
 
