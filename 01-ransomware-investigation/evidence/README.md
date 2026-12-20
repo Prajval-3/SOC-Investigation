@@ -1,26 +1,15 @@
-# Evidence
+# Selected investigation evidence
 
-This folder is reserved for selected lab screenshots that support the investigation report.
+Selected screenshots from the original Splunk lab work support the investigation report. This is a controlled TryHackMe training exercise.
 
-## Evidence selection rules
+| Screenshot | What it demonstrates |
+|---|---|
+| 01-sysmon-file-creation-event.png | Sysmon Event ID 11 file-creation telemetry and target filename field. |
+| 02-file-hash-investigation.png | Splunk hash pivot and hash fields in an event. |
+| 03-sysmon-remote-thread-powershell.png | Sysmon Event ID 8 with PowerShell as the source process. |
+| 04-sysmon-remote-thread-lsass.png | Sysmon Event ID 8 with LSASS as the target process; this requires contextual validation and does not prove malicious injection by itself. |
+| 05-iis-exchange-request-analysis.png | IIS requests involving Exchange OWA/ECP paths; an investigation lead, not proof of exploitation. |
+| 06-process-activity-overview.png | Process-image distribution in Windows Sysmon telemetry. |
+| 07-splunk-windows-telemetry-sources.png | Overview of Windows Security, System, Sysmon and IIS data sources. |
 
-- Include Splunk screenshots that demonstrate a useful investigation pivot or relevant event fields.
-- Do not publish TryHackMe flags, task answers, or screenshots that reveal room solutions.
-- Do not publish passwords, API tokens, session cookies, or other credentials.
-- Remove or obscure private lab addresses, internal hostnames, and personal account details where appropriate.
-- Preserve original screenshots privately; publish only a safe portfolio copy.
-- Add a short caption for every published screenshot.
-
-## Current status
-
-The source screenshots are stored in the private screenshots-ransomware repository. They have been reviewed for relevance. One screenshot visibly contains a plaintext password in a command line, and several show internal lab identifiers or task-answer context. They are therefore not copied into this public repository in their current form.
-
-Add safe portfolio copies here after sensitive details and room-answer content have been removed. Suggested filenames:
-
-- 01-splunk-event-source-overview.png
-- 02-sysmon-file-creation-event.png
-- 03-file-hash-investigation.png
-- 04-sysmon-remote-thread-event.png
-- 05-iis-exchange-request-analysis.png
-
-Each image should have a caption in the report explaining what it demonstrates and why it matters. Do not use screenshots as a substitute for explaining the investigation.
+Credentials and the screenshot containing a plaintext password are intentionally excluded. TryHackMe question/answer pages are also excluded.
