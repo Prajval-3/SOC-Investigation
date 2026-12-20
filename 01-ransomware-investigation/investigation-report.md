@@ -65,7 +65,31 @@ IIS evidence includes requests involving OWA and ECP-related paths, including an
 
 **Why it matters:** Unexpected web files and unusual requests to Exchange endpoints may warrant investigation. The available screenshots alone do not establish exploitation, successful compromise, or web-shell execution.
 
-## 5. Preliminary event sequence
+## 5. Selected evidence
+
+The following original lab screenshots support the observations above. They are included as evidence of the training investigation, not as proof of a production incident.
+
+### File creation and hash pivot
+
+![Sysmon file-creation event](evidence/01-sysmon-file-creation-event.png)
+
+![File-hash investigation in Splunk](evidence/02-file-hash-investigation.png)
+
+### Process and remote-thread activity
+
+![Sysmon remote-thread event with PowerShell as source](evidence/03-sysmon-remote-thread-powershell.png)
+
+![Sysmon remote-thread event targeting LSASS](evidence/04-sysmon-remote-thread-lsass.png)
+
+### Web and telemetry-source review
+
+![IIS Exchange request analysis](evidence/05-iis-exchange-request-analysis.png)
+
+![Process activity overview](evidence/06-process-activity-overview.png)
+
+![Splunk Windows telemetry sources](evidence/07-splunk-windows-telemetry-sources.png)
+
+## 6. Preliminary event sequence
 
 The screenshots show events dated **8 September 2021** in the lab dataset. This is a thematic sequence, not a fully validated incident timeline.
 
