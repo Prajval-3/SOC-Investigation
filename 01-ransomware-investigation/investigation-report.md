@@ -54,9 +54,14 @@ These are copied from the visible lab event and are retained as observations onl
 
 ### Finding 3 — Local account and administrator-group activity
 
-The screenshots show Windows `net.exe` command-line activity associated with creating a local account and adding an account to the local Administrators group. The lab account name visible in the evidence is `securityninja`.
+The Sysmon process events show two related commands:
 
-**Why an analyst would investigate it:** Unexpected account creation and privileged-group changes can indicate persistence or privilege escalation. Validate the activity against Windows Security events, the initiating user, parent process, host baseline, and approved change records. A password shown in one original screenshot is intentionally not reproduced or published.
+- `net user /add securityninja [REDACTED]` — creates the local account. The original screenshot includes a plaintext password, which is not reproduced here.
+- `net localgroup administrators securityninja /add` — adds that account to the local Administrators group.
+
+The event view also shows `net.exe` process ancestry between the commands. This is consistent with account creation followed by a privileged-group change in the training dataset. The screenshots do not independently show whether the account was later used to sign in.
+
+**Why an analyst would investigate it:** Unexpected account creation and privileged-group changes can indicate persistence or privilege escalation. Correlate with Windows Security Event IDs 4720 and 4732, identify the initiating user and parent process, and check whether the change was approved. The password from the original screenshot must remain redacted.
 
 ### Finding 4 — Sysmon remote-thread events
 
