@@ -36,7 +36,7 @@ The report describes only the activity visible in the screenshots. No production
 
 ### Finding 1 — File creation activity
 
-A Sysmon **Event ID 11 (FileCreate)** record is visible. The event includes creation of a `readme.txt` file under a user-profile path. The screenshots also show multiple file-creation results.
+A Sysmon **Event ID 11 (FileCreate)** record is visible. The expanded event shows `cmd.exe` at `C:\\Users\\Administrator\\Documents\\cmd.exe` creating `C:\\Users\\Default\\AppData\\Roaming\\readme.txt`. The event's UTC timestamp is **8 September 2021, 20:08:34.900**. A separate field summary shows multiple `readme.txt` target paths in the dataset, so this single event should not be treated as a complete file-creation count.
 
 **Why an analyst would investigate it:** Ransomware incidents can involve creation or modification of many files, including ransom notes. A file-creation event alone does not prove encryption or ransomware. Review the creating process, user, target path, file extensions, event frequency, and nearby file/process events.
 
