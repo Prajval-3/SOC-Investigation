@@ -30,14 +30,6 @@ index=* EventCode=8
 
 **Purpose:** Finds Sysmon CreateRemoteThread events. Review `SourceImage`, `TargetImage`, process GUIDs, user context, and surrounding activity.
 
-## 4. Find process events involving account-management utilities
-
-```spl
-index=* EventCode=1 (Image="*\\net.exe" OR Image="*\\net1.exe")
-```
-
-**Purpose:** Searches Sysmon ProcessCreate events for Windows account-management utilities. Inspect `CommandLine`, `ParentImage`, and user fields to understand the command's purpose.
-
 ## 5. Review Sysmon process creation
 
 ```spl
@@ -58,29 +50,6 @@ index=* sourcetype=iis
 
 **Purpose:** Example IIS review query. The sourcetype and field names vary by ingestion configuration; verify them in the Splunk field sidebar before relying on the output.
 
-## 7. Correlate the Exchange OWA file path across process and IIS logs
-
-The following searches are templates based on the path visible in the screenshots. Confirm the actual field names and time range in your Splunk environment before using them.
-
-**Sysmon process activity affecting the OWA ASPX file:**
-
-```spl
-index=* sourcetype="WinEventLog:Microsoft-Windows-Sysmon/Operational"
-EventCode=1 "i3gfPctK1c2x.aspx"
-| table _time host User Image ParentImage CommandLine Hashes
-| sort 0 _time
-```
-
-**IIS requests to the same OWA path:**
-
-```spl
-index=* sourcetype=iis "/owa/auth/i3gfPctK1c2x.aspx"
-| table _time host c_ip cs_method cs_uri_stem sc_status cs_User_Agent
-| sort 0 _time
-```
-
-**Purpose:** Compare endpoint process telemetry with web-server requests for the same filename. A match helps build an investigation timeline, but does not prove the file was malicious or successfully executed.
-
 ## 8. Build a focused Sysmon event timeline
 
 ```spl
@@ -90,16 +59,6 @@ index=* (EventCode=1 OR EventCode=8 OR EventCode=11)
 ```
 
 **Purpose:** Places selected process, remote-thread, and file-creation events in chronological order. Missing fields are expected where they do not apply to an event type.
-
-## 9. Search Windows Security account events
-
-```spl
-index=* (EventCode=4720 OR EventCode=4732)
-| table _time host EventCode SubjectUserName TargetUserName MemberName
-| sort 0 _time
-```
-
-**Purpose:** Example query for local account creation and security-enabled group membership changes. Validate the field names and event coverage in the data source.
 
 ## SPL concepts used
 
@@ -112,4 +71,4 @@ index=* (EventCode=4720 OR EventCode=4732)
 
 ## Evidence and validation
 
-Only the hash-field pivot in section 1 is directly represented in the current screenshot set as an executed search. The remaining searches are analyst-created templates for further validation and detection development. Results must be reviewed in context; a matching event is not automatically proof of compromise.
+Only the hash-field pivot is directly represented in the current screenshot set as an executed search. The remaining searches are analyst-created templates for further validation and detection development. Results must be reviewed in context; a matching event is not automatically proof of compromise.
