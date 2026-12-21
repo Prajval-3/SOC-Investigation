@@ -42,9 +42,9 @@ A Sysmon **Event ID 11 (FileCreate)** record is visible. The event includes crea
 
 ### Finding 2 — File-hash pivot
 
-A Splunk search was used to inspect a process-related event and hash fields. The returned event displayed MD5, SHA-256, and IMPHASH values.
+The Splunk search shown in the screenshot returned one Sysmon process event for the image path queried as `C:\\Users\\Administrator\\Documents\\cmd.exe`. The event displayed MD5, SHA-256 and IMPHASH fields. These values are retained as a lab observation only; they have not been checked against threat-intelligence sources or independently tied to a known malicious sample.
 
-**Why an analyst would investigate it:** Hashes can support correlation across endpoint telemetry and reputable threat-intelligence sources. The hash must be tied to the correct file or process before it is treated as an indicator of compromise (IOC). This report does not publish unverified hash values as confirmed malicious IOCs.
+**Why an analyst would investigate it:** Hashes can support correlation across endpoint telemetry and reputable threat-intelligence sources. Confirm the exact file and event relationship before treating a hash as an indicator of compromise (IOC). A hash value alone does not establish that a file is malicious.
 
 ### Finding 3 — Local account and administrator-group activity
 
@@ -58,11 +58,21 @@ The screenshots show Sysmon **Event ID 8 (CreateRemoteThread)** records. One vis
 
 **Why an analyst would investigate it:** Remote-thread creation can be relevant to process-injection investigations. Event ID 8 by itself does not prove malicious injection. Validate process lineage, command lines, signatures, user context, target process, and surrounding events before assigning intent.
 
-### Finding 5 — IIS requests involving Exchange paths
+### Finding 5 — IIS requests to Exchange OWA and ECP paths
 
-The IIS screenshots include requests involving Outlook Web Access (OWA) and Exchange Control Panel (ECP) paths, including an unusual `.aspx` path under an OWA-related directory and ECP DDI service requests.
+The IIS field summary in Splunk showed six distinct request paths in the selected result set. The most frequent was `/ecp/DDI/DDIService.svc/GetList` (171 events, about 91.4% of the displayed results). Other visible paths included `/owa/auth.owa` (8), `/owa/auth/i3gfPctK1c2x.aspx` (4), `/ecp/DDI/DDIService.svc/NewObject` (2), `/ecp/DDI/DDIService.svc/GetObject` (1), and `/owa/lang.owa` (1).
 
-**Why an analyst would investigate it:** Unexpected script paths or unusual request patterns may justify web-server and endpoint correlation. The available screenshots do not prove successful exploitation, web-shell execution, or attacker access.
+The unusual OWA path is worth investigating because it is a non-standard-looking ASPX filename beneath the Exchange OWA authentication directory. The screenshot also shows ECP DDI service requests. The displayed IIS records include HTTP status 200, but a successful HTTP response alone does not establish that a request was malicious or that exploitation succeeded.
+
+**Why an analyst would investigate it:** Review the client address, request method, status/substatus, user agent, authentication context, request frequency and surrounding IIS events. Compare the unusual path with the Exchange server's actual files and deployment baseline, then correlate it with endpoint file and process telemetry.
+
+### Finding 6 — Command-line activity affecting an Exchange OWA file
+
+A separate Sysmon Event ID 1 screenshot shows `attrib.exe` running under `NT AUTHORITY\\SYSTEM`. Its command line used the `-r` option against an ASPX file in the Exchange Server `V15\\FrontEnd\\HttpProxy\\owa\\auth` directory on a remote administrative share. The host portion of the path is intentionally redacted. The recorded parent process was `C:\\Windows\\System32\\cmd.exe`, and the event timestamp was **8 September 2021, 19:52:09.748 UTC**.
+
+The filename in that command matches the unusual OWA request path described in Finding 5. The `-r` option removes the read-only attribute; it does not, by itself, show that the file was created, executed, or successfully used as a web shell. This is a stronger investigative lead because endpoint process telemetry and IIS request telemetry refer to the same path.
+
+**Next checks:** retrieve the complete process event and adjacent events; establish which account or process initiated the command; verify the file's creation/modification time, hash, signature and contents; inspect the Exchange web directory and file-integrity history; and correlate the IIS requests by time and client. The available screenshots do not establish the file's origin or prove successful compromise.
 
 ## 4. Evidence gallery
 
@@ -108,11 +118,12 @@ The screenshots contain events dated **8 September 2021** in the lab dataset. Th
 
 | Activity observed | Evidence source | Next validation step |
 |---|---|---|
-| Process execution and command-line activity | Sysmon process telemetry | Review parent process, user, and full command line |
-| Local account creation and group change | Sysmon process command line | Correlate with Security Event IDs 4720 and 4732 |
-| File creation | Sysmon Event ID 11 | Review process GUID, target path, and event frequency |
-| Remote-thread creation | Sysmon Event ID 8 | Validate source/target process relationship and surrounding events |
-| Exchange-related web requests | IIS logs | Correlate request time, client, status, authentication, and endpoint process activity |
+| 19:52:09.748 UTC — `attrib.exe` changes the read-only attribute on an Exchange OWA ASPX path; parent shown as `cmd.exe` | Sysmon Event ID 1 | Verify file origin, hash, contents and initiating activity |
+| 19:54:12.665 UTC — PowerShell is the source of a remote-thread event targeting `unsecapp.exe` | Sysmon Event ID 8 | Review process lineage and nearby PowerShell activity |
+| 19:55:30.770 UTC — `unsecapp.exe` is the source of a remote-thread event targeting `lsass.exe` | Sysmon Event ID 8 | Validate process context and investigate LSASS access |
+| 20:08:34.900 UTC — `cmd.exe` creates `readme.txt` under a user-profile AppData path | Sysmon Event ID 11 | Review process ancestry, file contents and related activity |
+| Exchange OWA/ECP requests, including the ASPX path noted above | IIS logs | Correlate client, request, status, authentication and endpoint activity |
+| Local account and Administrators-group command activity | Sysmon process telemetry | Correlate with Security Event IDs 4720 and 4732 |
 
 ## 6. Candidate MITRE ATT&CK mapping
 
