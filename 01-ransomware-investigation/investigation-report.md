@@ -11,6 +11,16 @@ This case study documents a hands-on investigation of ransomware-related activit
 
 The work demonstrates how an entry-level SOC analyst can review event sources, pivot between process and file telemetry, identify suspicious account activity, and develop detection hypotheses. The evidence is not sufficient to independently confirm a complete ransomware infection chain, attribute activity to a threat actor, or establish successful Exchange exploitation.
 
+## Preliminary verdict
+
+**Verdict:** Suspicious activity is present in the training-lab telemetry. A confirmed ransomware infection or successful Exchange compromise is **not established** by the available screenshots.
+
+**Confidence:** Moderate that the combined events warrant investigation; low confidence in any specific attack-chain or malware attribution. The strongest correlation is the matching unusual Exchange OWA ASPX path in the `attrib.exe` command and IIS requests. The command only removes the read-only attribute; it does not prove that the file was created, executed, or used as a web shell.
+
+**Why the Documents-path `cmd.exe` is suspicious:** `cmd.exe` is normally expected in a Windows system directory such as `C:\\Windows\\System32`, not under a user's Documents folder. A copy in Documents could be a copied utility or an attempt to make a program look ordinary. The path alone does not prove malware. Validate its digital signature, hash, file origin, parent process, command line, user context and surrounding events.
+
+**Next steps:** Confirm the local account changes with Security Event IDs 4720 and 4732; validate the `cmd.exe` file and its hash; inspect the created `readme.txt`; establish the origin and contents of the Exchange ASPX file; and correlate IIS, process and authentication events using the raw logs.
+
 ## 1. Investigation scope
 
 The investigation was performed against pre-collected telemetry in a training environment. The visible sources included:
@@ -20,7 +30,7 @@ The investigation was performed against pre-collected telemetry in a training en
 - IIS web-server logs.
 - Process, file, command-line, hash, and remote-thread event fields.
 
-The report describes only the activity visible in the screenshots. No production system was accessed. No malware sample was independently executed or reverse-engineered for this case study.
+I describe only activity visible in the screenshots. This was a training exercise; I did not access a production system or independently execute or reverse-engineer a malware sample.
 
 ## 2. Investigation approach
 
@@ -201,7 +211,7 @@ For a production case, an analyst should record each indicator with its source e
 ## 10. Limitations
 
 - This is a controlled TryHackMe training-lab exercise, not a production incident-response engagement.
-- The report is based on the available screenshots; the complete raw event dataset and original search history have not been independently revalidated.
+- I based this report on the available screenshots. I have not independently revalidated the complete raw event dataset or original search history.
 - Exact timestamps and a full chronological attack chain have not been established.
 - A file-creation event does not by itself prove file encryption.
 - A remote-thread event does not by itself prove malicious process injection.
