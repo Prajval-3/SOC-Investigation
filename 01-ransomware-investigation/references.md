@@ -10,8 +10,6 @@
 
 ## MITRE ATT&CK references
 
-- [T1136.001 — Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001/)
-- [T1098 — Account Manipulation](https://attack.mitre.org/techniques/T1098/)
 - [T1055 — Process Injection](https://attack.mitre.org/techniques/T1055/)
 - [T1505.003 — Web Shell](https://attack.mitre.org/techniques/T1505/003/)
 
