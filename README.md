@@ -21,6 +21,10 @@ A hands-on TryHackMe lab investigation using Splunk and Windows telemetry. The r
 
 Planned next case study: a Splunk-based investigation in the TryHackMe Volt Typhoon room. It will be documented after the hands-on investigation and evidence collection are complete.
 
+## Related home lab
+
+For Wazuh, Suricata and Nmap lab work, see the [SOC Analyst Home Lab](https://github.com/Prajval-3/SOC-Analyst-Home-Lab).
+
 ## Skills practised
 
 - SIEM navigation and event searching in Splunk
