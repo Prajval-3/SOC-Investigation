@@ -1,6 +1,6 @@
 # Selected investigation evidence
 
-The screenshots below are selected from the user's Splunk lab work and support the report. They show training-environment telemetry, not a production incident.
+The screenshots below are selected from my Splunk lab work and support the report. They show training-environment telemetry, not a production incident.
 
 | File | Evidence represented | Interpretation |
 |---|---|---|
