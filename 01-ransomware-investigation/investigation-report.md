@@ -42,7 +42,13 @@ A Sysmon **Event ID 11 (FileCreate)** record is visible. The event includes crea
 
 ### Finding 2 — File-hash pivot
 
-The Splunk search shown in the screenshot returned one Sysmon process event for the image path queried as `C:\\Users\\Administrator\\Documents\\cmd.exe`. The event displayed MD5, SHA-256 and IMPHASH fields. These values are retained as a lab observation only; they have not been checked against threat-intelligence sources or independently tied to a known malicious sample.
+The Splunk search shown in the screenshot returned one Sysmon process event for the image path queried as `C:\\Users\\Administrator\\Documents\\cmd.exe`. The event's `Hashes` field displayed:
+
+- **MD5:** `290C7DFB01E50CEA9E19DA81A781AF2C`
+- **SHA-256:** `53B1C1B2F41A7FC300E97D036E57539453FF82001DD3F6ABF07F4896B1F9CA22`
+- **IMPHASH:** `23F815785DB238377F4513BE54DBA574`
+
+These are copied from the visible lab event and are retained as observations only. They have not been checked against threat-intelligence sources or independently tied to a known malicious sample.
 
 **Why an analyst would investigate it:** Hashes can support correlation across endpoint telemetry and reputable threat-intelligence sources. Confirm the exact file and event relationship before treating a hash as an indicator of compromise (IOC). A hash value alone does not establish that a file is malicious.
 
@@ -70,7 +76,13 @@ The unusual OWA path is worth investigating because it is a non-standard-looking
 
 A separate Sysmon Event ID 1 screenshot shows `attrib.exe` running under `NT AUTHORITY\\SYSTEM`. Its command line used the `-r` option against an ASPX file in the Exchange Server `V15\\FrontEnd\\HttpProxy\\owa\\auth` directory on a remote administrative share. The host portion of the path is intentionally redacted. The recorded parent process was `C:\\Windows\\System32\\cmd.exe`, and the event timestamp was **8 September 2021, 19:52:09.748 UTC**.
 
-The filename in that command matches the unusual OWA request path described in Finding 5. The `-r` option removes the read-only attribute; it does not, by itself, show that the file was created, executed, or successfully used as a web shell. This is a stronger investigative lead because endpoint process telemetry and IIS request telemetry refer to the same path.
+The event also displayed these hashes for `attrib.exe`:
+
+- **MD5:** `3A536CC896D9C6CA2C2EE4C21CCA1DFA`
+- **SHA-256:** `B101350BCEEB773B7E77759613BB33C28FBF1D79A13C2CB783575A9D893D52E6`
+- **IMPHASH:** `2CB38FE7D8F223D9DA50B7CBA9B95A6D`
+
+The filename in that command matches the unusual OWA request path described in Finding 5. The `-r` option removes the read-only attribute; it does not, by itself, show that the file was created, executed, or successfully used as a web shell. This is a stronger investigative lead because endpoint process telemetry and IIS request telemetry refer to the same path. The hashes are event values, not confirmed malicious indicators.
 
 **Next checks:** retrieve the complete process event and adjacent events; establish which account or process initiated the command; verify the file's creation/modification time, hash, signature and contents; inspect the Exchange web directory and file-integrity history; and correlate the IIS requests by time and client. The available screenshots do not establish the file's origin or prove successful compromise.
 
