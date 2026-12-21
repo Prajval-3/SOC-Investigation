@@ -79,7 +79,13 @@ The unusual OWA path is worth investigating because it is a non-standard-looking
 
 ### Finding 6 — Command-line activity affecting an Exchange OWA file
 
-A separate Sysmon Event ID 1 screenshot shows `attrib.exe` running under `NT AUTHORITY\\SYSTEM`. Its command line used the `-r` option against an ASPX file in the Exchange Server `V15\\FrontEnd\\HttpProxy\\owa\\auth` directory on a remote administrative share. The host portion of the path is intentionally redacted. The recorded parent process was `C:\\Windows\\System32\\cmd.exe`, and the event timestamp was **8 September 2021, 19:52:09.748 UTC**.
+A separate Sysmon Event ID 1 screenshot shows `attrib.exe` running under `NT AUTHORITY\\SYSTEM`. The visible command line, with the remote host redacted, was:
+
+```text
+attrib.exe -r \\\\<REDACTED-EXCHANGE-HOST>\\C$\\Program Files\\Microsoft\\Exchange Server\\V15\\FrontEnd\\HttpProxy\\owa\\auth\\i3gfPctK1c2x.aspx
+```
+
+The recorded parent process was `C:\\Windows\\System32\\cmd.exe`, with parent command line `C:\\Windows\\system32\\cmd.exe`. The event timestamp was **8 September 2021, 19:52:09.748 UTC**.
 
 The event also displayed these hashes for `attrib.exe`:
 
