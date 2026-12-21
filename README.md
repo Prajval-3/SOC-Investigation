@@ -8,14 +8,14 @@ A growing portfolio of security investigations and threat-analysis case studies 
 
 ### 01 — Ransomware-Related Activity Investigation with Splunk
 
-A hands-on TryHackMe lab investigation using Splunk and Windows telemetry. The case study documents Sysmon file-creation and remote-thread events, a file-hash pivot, Windows account-management command activity, and IIS requests involving Exchange-related paths.
+A hands-on TryHackMe lab investigation using Splunk and Windows telemetry. The report records Sysmon file creation, process hashes, account creation and administrator-group changes, two remote-thread events, and IIS requests to Exchange OWA/ECP paths. A process-creation event also shows `attrib.exe -r` applied to the same unusual OWA ASPX path later seen in IIS requests. The report treats this as an investigation lead, not proof of a web shell or successful exploitation.
 
 - [Investigation report and evidence gallery](01-ransomware-investigation/investigation-report.md)
 - [Splunk SPL query notes](01-ransomware-investigation/queries/splunk-queries.md)
 - [Evidence index](01-ransomware-investigation/evidence/README.md)
 - [References](01-ransomware-investigation/references.md)
 
-**Status:** Report, query notes, and seven selected screenshots documented. Some raw event details and exact timestamps still require validation.
+**Status:** Report, SPL notes, and seven selected screenshots documented. Key event timestamps and process details have been transcribed from visible Sysmon fields; the complete raw dataset and a full chronological attack chain have not been independently validated.
 
 ### 02 — Volt Typhoon APT Investigation
 
