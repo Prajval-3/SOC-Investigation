@@ -82,7 +82,7 @@ The unusual OWA path is worth investigating because it is a non-standard-looking
 A separate Sysmon Event ID 1 screenshot shows `attrib.exe` running under `NT AUTHORITY\\SYSTEM`. The visible command line, with the remote host redacted, was:
 
 ```text
-attrib.exe -r \\\\<REDACTED-EXCHANGE-HOST>\\C$\\Program Files\\Microsoft\\Exchange Server\\V15\\FrontEnd\\HttpProxy\\owa\\auth\\i3gfPctK1c2x.aspx
+attrib.exe -r \\<REDACTED-EXCHANGE-HOST>\C$\Program Files\Microsoft\Exchange Server\V15\FrontEnd\HttpProxy\owa\auth\i3gfPctK1c2x.aspx
 ```
 
 The recorded parent process was `C:\\Windows\\System32\\cmd.exe`, with parent command line `C:\\Windows\\system32\\cmd.exe`. The event timestamp was **8 September 2021, 19:52:09.748 UTC**.
